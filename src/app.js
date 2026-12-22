@@ -3,7 +3,7 @@ const http = require('node:http');
 const fs = require('node:fs');
 const path = require('node:path');
 const { listarSalas } = require('./salas');
-const { crearReserva } = require('./reservas');
+const { crearReserva, consultarReservas } = require('./reservas');
 
 const CARPETA_PUBLICA = path.join(__dirname, '..', 'public');
 const TIPOS = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8' };
@@ -42,6 +42,10 @@ async function manejar(req, res) {
   }
   if (req.method === 'GET' && ruta === '/api/salas') {
     return responderJson(res, 200, listarSalas());
+  }
+  if (req.method === 'GET' && ruta === '/api/reservas') {
+    const { estado, cuerpo } = consultarReservas(url.searchParams.get('salaId'), url.searchParams.get('fecha'));
+    return responderJson(res, estado, cuerpo);
   }
   if (req.method === 'POST' && ruta === '/api/reservas') {
     const datos = await leerCuerpo(req);

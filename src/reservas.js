@@ -86,4 +86,20 @@ function crearReserva(datos) {
   return { estado: 201, cuerpo: reserva };
 }
 
-module.exports = { reservas, limpiarReservas, crearReserva };
+// Reservas de una sala en un día, ordenadas por hora de inicio y sin correo.
+function consultarReservas(salaId, fecha) {
+  const error = (estado, mensaje) => ({ estado, cuerpo: { error: mensaje } });
+
+  if (!salaId || !fecha || typeof fecha !== 'string' || fechaValida(fecha) === null) {
+    return error(400, 'Faltan datos obligatorios');
+  }
+  if (!buscarSala(salaId)) return error(404, 'La sala no existe');
+
+  const lista = reservas
+    .filter((r) => r.salaId === Number(salaId) && r.fecha === fecha)
+    .sort((a, b) => aMinutos(a.horaInicio) - aMinutos(b.horaInicio))
+    .map(({ correo, ...reserva }) => reserva);
+  return { estado: 200, cuerpo: lista };
+}
+
+module.exports = { reservas, limpiarReservas, crearReserva, consultarReservas };
