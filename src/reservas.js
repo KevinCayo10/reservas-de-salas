@@ -102,4 +102,28 @@ function consultarReservas(salaId, fecha) {
   return { estado: 200, cuerpo: lista };
 }
 
-module.exports = { reservas, limpiarReservas, crearReserva, consultarReservas };
+// Cancela una reserva futura si el correo coincide con el de quien reservó.
+function cancelarReserva(id, datos) {
+  const error = (estado, mensaje) => ({ estado, cuerpo: { error: mensaje } });
+
+  if (!datos || typeof datos !== 'object' || typeof datos.correo !== 'string' || datos.correo.trim() === '') {
+    return error(400, 'Faltan datos obligatorios');
+  }
+
+  const indice = reservas.findIndex((r) => r.id === Number(id));
+  if (indice === -1) return error(404, 'La reserva no existe');
+  const reserva = reservas[indice];
+
+  if (reserva.correo !== datos.correo) return error(403, 'El correo no coincide con la reserva');
+
+  const dia = fechaValida(reserva.fecha);
+  const [h, m] = reserva.horaInicio.split(':').map(Number);
+  const inicio = new Date(dia.getFullYear(), dia.getMonth(), dia.getDate(), h, m);
+  if (inicio.getTime() < Date.now()) return error(400, 'La reserva ya pasó');
+
+  reservas.splice(indice, 1);
+  const { correo, ...cancelada } = reserva;
+  return { estado: 200, cuerpo: cancelada };
+}
+
+module.exports = { reservas, limpiarReservas, crearReserva, consultarReservas, cancelarReserva };

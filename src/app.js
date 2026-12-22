@@ -3,7 +3,7 @@ const http = require('node:http');
 const fs = require('node:fs');
 const path = require('node:path');
 const { listarSalas } = require('./salas');
-const { crearReserva, consultarReservas } = require('./reservas');
+const { crearReserva, consultarReservas, cancelarReserva } = require('./reservas');
 
 const CARPETA_PUBLICA = path.join(__dirname, '..', 'public');
 const TIPOS = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8' };
@@ -51,6 +51,13 @@ async function manejar(req, res) {
     const datos = await leerCuerpo(req);
     if (datos === null) return responderJson(res, 400, { error: 'Faltan datos obligatorios' });
     const { estado, cuerpo } = crearReserva(datos);
+    return responderJson(res, estado, cuerpo);
+  }
+  const coincideReserva = /^\/api\/reservas\/([^/]+)$/.exec(ruta);
+  if (req.method === 'DELETE' && coincideReserva) {
+    const datos = await leerCuerpo(req);
+    if (datos === null) return responderJson(res, 400, { error: 'Faltan datos obligatorios' });
+    const { estado, cuerpo } = cancelarReserva(coincideReserva[1], datos);
     return responderJson(res, estado, cuerpo);
   }
   if (ruta.startsWith('/api/')) {
