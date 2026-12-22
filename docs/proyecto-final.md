@@ -4,20 +4,20 @@ Completa este archivo en tu repositorio, en `main` (sin ramas), y guárdalo con 
 
 ## Función elegida
 
-2. **Ver las reservas de una sala en un día** (número y título en `docs/requerimiento.md`).
+3. **Cancelar una reserva** (número y título en `docs/requerimiento.md`).
 
 ## Especificación
 
-- Enlace a la especificación (`docs/specs/NNN-nombre.md`): `docs/specs/002-ver-reservas.md`
+- Enlace a la especificación (`docs/specs/NNN-nombre.md`): `docs/specs/003-cancelar-reserva.md`
 - Criterios de aceptación medibles (uno por línea, como máximo 6):
-  - CA-01: `GET /api/reservas?salaId=1&fecha=2030-06-18` devuelve 200 con las reservas de esa sala y ese día ordenadas por `horaInicio`, sin `correo`.
-  - CA-02: una sala sin reservas ese día devuelve 200 con `[]`.
-  - CA-03: una sala inexistente devuelve 404 con `La sala no existe`.
-  - CA-04: si falta la fecha, devuelve 400 con `Faltan datos obligatorios`.
-  - CA-05: una fecha con formato inválido devuelve 400 con `Faltan datos obligatorios`.
-  - CA-06: una fecha inexistente en el calendario devuelve 400 con `Faltan datos obligatorios`.
-- Preguntas abiertas que resolviste y cómo (o supuestos que tomaste): se muestra nombre, horas y asistentes y nunca el correo; endpoint `GET /api/reservas?salaId=&fecha=` con arreglo ordenado por `horaInicio`; no se calculan horas libres; errores con los mensajes ya acordados (400 si faltan datos o la fecha es inválida, 404 si la sala no existe); formato de fecha y hora heredado de la función 1. Todas las decisiones las tomó el usuario en la entrevista.
-- Qué queda fuera de alcance: crear reservas (función 1), cancelar reservas (función 3), la página para reservar (función 4), calcular horas libres, mostrar el correo, editar reservas, persistencia (en memoria), autenticación y notificaciones, y zonas horarias distintas de la hora local del servidor.
+  - CA-01: `DELETE /api/reservas/1` con el correo de la reserva responde 200 con la reserva cancelada, sin `correo`.
+  - CA-02: la reserva cancelada ya no aparece en `GET /api/reservas?salaId=1&fecha=2030-06-18` (devuelve `[]`).
+  - CA-03: el horario de una reserva cancelada se puede volver a reservar (`POST /api/reservas` responde 201 con la nueva reserva).
+  - CA-04: si el correo no coincide con la reserva, responde 403 con `El correo no coincide con la reserva`.
+  - CA-05: si la reserva no existe, responde 404 con `La reserva no existe`.
+  - CA-06: si la reserva ya pasó, responde 400 con `La reserva ya pasó`.
+- Preguntas abiertas que resolviste y cómo (o supuestos que tomaste): solo puede cancelar quien reservó, enviando el correo de la reserva; endpoint `DELETE /api/reservas/:id` con `{ "correo": "..." }`; al cancelar se libera el horario y la reserva desaparece de la consulta del día; errores con 404 (inexistente o ya cancelada), 403 (correo incorrecto), 400 (cuerpo inválido o sin correo; reserva pasada); formato de fecha y hora heredado de las funciones 1 y 2. Todas las decisiones las tomó el usuario en la entrevista.
+- Qué queda fuera de alcance: crear reservas (función 1), ver reservas (función 2), la página para reservar (función 4), editar o reactivar reservas, cancelar reservas pasadas o en nombre de otra persona, roles de administración, persistencia (en memoria), autenticación y notificaciones, y zonas horarias distintas de la hora local del servidor.
 
 ## Evidencia
 
