@@ -22,8 +22,29 @@ Completa este archivo en tu repositorio, en `main` (sin ramas), y guárdalo con 
 ## Evidencia
 
 - Pruebas nuevas (archivo y nombre de cada una):
+  - `tests/cancelar-reserva.test.js`:
+    - `CA-01 cancela una reserva con el correo correcto y responde 200 con la reserva cancelada`
+    - `CA-02 la reserva cancelada ya no aparece en la consulta del día`
+    - `CA-03 el horario de una reserva cancelada se puede volver a reservar`
+    - `CA-04 responde 403 si el correo no coincide con la reserva`
+    - `CA-05 responde 404 si la reserva no existe`
+    - `CA-06 responde 400 si la reserva ya pasó`
 - Salida de `npm test` (pega las últimas líneas):
-- Si una parte no es código (plan de pruebas, documentación): enlace al archivo y cómo lo comprobaste contra el código.
+
+  ```
+  ℹ tests 21
+  ℹ suites 0
+  ℹ pass 21
+  ℹ fail 0
+  ℹ cancelled 0
+  ℹ skipped 0
+  ℹ todo 0
+  ```
+
+  El workflow «Pruebas» de GitHub Actions quedó en verde en la pestaña Actions, en la ejecución del último push.
+- Si una parte no es código (plan de pruebas, documentación):
+  - [`docs/plan-de-pruebas.md`](plan-de-pruebas.md) cubre los 6 criterios de la función 2 (ver reservas de una sala en un día). Lo comprobé contra el código: los datos de entrada y el resultado esperado de cada fila coinciden con `docs/specs/002-ver-reservas.md`, con las pruebas de `tests/ver-reservas.test.js` (en verde en `npm test`) y con la ruta `GET /api/reservas` de `src/app.js` y la función `consultarReservas` de `src/reservas.js`.
+  - `docs/specs/003-cancelar-reserva.md` también es documentación: sus 6 criterios coinciden con las pruebas de `tests/cancelar-reserva.test.js` y con la ruta `DELETE /api/reservas/:id` de `src/app.js` y la función `cancelarReserva` de `src/reservas.js`.
 
 ## Revisión
 
